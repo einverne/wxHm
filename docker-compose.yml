@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    container_name: wxhm-app
+    restart: unless-stopped
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - PORT=${PORT:-8092}
+      - EXPIRE_DAYS=${EXPIRE_DAYS:-7}
+      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-4}
+    volumes:
+      - ./data/uploads:/app/uploads
+      - ./data/instance:/app/instance
+      - ./logs:/app/logs
+    networks:
+      - wxhm-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8092/" ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:alpine
+    container_name: wxhm-nginx
+    restart: unless-stopped
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./data/uploads:/app/uploads:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - wxhm-network
+
+networks:
+  wxhm-network:
+    driver: bridge

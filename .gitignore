@@ -2,6 +2,11 @@
 # 忽略所有上传的二维码图片（非常重要，保护隐私且不污染仓库）
 uploads/
 
+# Docker 数据目录
+data/
+logs/
+instance/
+
 # --- Python 垃圾文件 ---
 __pycache__/
 *.py[cod]
@@ -38,3 +43,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# --- 运行时文件 ---
+app.pid
+*.log

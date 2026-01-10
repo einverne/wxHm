@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Project Overview
 
 **wxHm** (WeChat LiveCode Manager) is a Flask-based web application that solves the problem of WeChat group QR codes expiring after 7 days. It provides a dynamic "live code" system where a fixed URL always serves the most recently uploaded QR code for each group.
@@ -37,6 +35,71 @@ pip install -r requirements.txt
 - Admin panel: `http://localhost:8092/admin`
 - Statistics dashboard: `http://localhost:8092/admin/stats`
 - Group QR page: `http://localhost:8092/group/<group_name>`
+
+## Docker Deployment
+
+The project supports Docker deployment with two modes: quick testing (single container) and production (multi-container with Nginx).
+
+### Quick Start with Docker
+
+```bash
+# Build and run single container
+docker build -t wxhm:latest .
+docker run -d \
+  --name wxhm \
+  -p 8092:8092 \
+  -e ADMIN_PASSWORD=your_secure_password \
+  -v $(pwd)/data/uploads:/app/uploads \
+  -v $(pwd)/data/instance:/app/instance \
+  wxhm:latest
+```
+
+### Production Deployment with Docker Compose
+
+```bash
+# 1. Configure environment variables
+cp .env.example .env
+vim .env  # Modify ADMIN_PASSWORD
+
+# 2. Start all services (Flask + Nginx)
+docker-compose up -d
+
+# 3. Check status
+docker-compose ps
+
+# 4. View logs
+docker-compose logs -f
+```
+
+### Docker Environment Variables
+
+The application now supports configuration via environment variables (app.py:19-20, 142):
+- `ADMIN_PASSWORD`: Admin password (default: 'admin123')
+- `PORT`: Application port (default: 8092)
+- `EXPIRE_DAYS`: QR code expiration days (default: 7)
+- `GUNICORN_WORKERS`: Number of worker processes (default: 4)
+
+### Data Persistence
+
+All data is persisted via bind mounts:
+- `./data/uploads` → Container's `/app/uploads` (QR code images)
+- `./data/instance` → Container's `/app/instance` (SQLite database)
+- `./logs` → Container's `/app/logs` (Application logs)
+
+### Docker Architecture
+
+When using Docker Compose:
+- **app** service: Flask application with Gunicorn (internal port 8092)
+- **nginx** service: Reverse proxy (external port 80)
+- **wxhm-network**: Bridge network connecting services
+
+Nginx handles:
+- Reverse proxy to Flask app
+- Static file serving for `/uploads` path
+- Correct `X-Forwarded-*` headers for ProxyFix middleware
+- Gzip compression
+
+**See DOCKER.md for complete deployment guide, troubleshooting, and production checklist.**
 
 ## Architecture & Key Design Patterns
 
@@ -123,11 +186,32 @@ If modifying image serving, ensure raw URLs are properly URL-encoded and HTTPS-b
 
 ## Configuration
 
-**Admin Password**: Hardcoded in `app.py:19` as `ADMIN_PASSWORD = 'admin123'`. Change this before deploying.
+Configuration can be done via environment variables or by modifying the code directly.
 
-**Expiration Days**: `EXPIRE_DAYS = 7` (app.py:20) controls both file cleanup and stats retention.
+### Environment Variables (Recommended for Docker)
 
-**Server Port**: Default 8092 in both `app.py:141` (dev) and `start.sh:5` (prod).
+The application reads configuration from environment variables (app.py:19-20, 142):
+
+- **ADMIN_PASSWORD**: Admin password (default: 'admin123')
+  - **Critical**: Change this before deploying to production
+  - For Docker: Set in `.env` file
+  - For direct deployment: Export as environment variable or modify code
+
+- **EXPIRE_DAYS**: QR code expiration days (default: 7)
+  - Controls both file cleanup and stats retention
+  - Must be an integer
+
+- **PORT**: Application port (default: 8092)
+  - Used by Flask dev server and can be referenced by Gunicorn
+
+### Direct Code Configuration
+
+If not using environment variables, modify these values in `app.py`:
+- Line 19: `ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'admin123')`
+- Line 20: `EXPIRE_DAYS = int(os.getenv('EXPIRE_DAYS', '7'))`
+- Line 142: `port = int(os.getenv('PORT', '8092'))`
+
+The default values (second parameter in `os.getenv()`) will be used when environment variables are not set.
 
 ## Important Implementation Notes
 

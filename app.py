@@ -16,8 +16,8 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
 UPLOAD_BASE = 'uploads'
-ADMIN_PASSWORD = 'admin123' 
-EXPIRE_DAYS = 7             
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'admin123')
+EXPIRE_DAYS = int(os.getenv('EXPIRE_DAYS', '7'))             
 
 if not os.path.exists(UPLOAD_BASE): os.makedirs(UPLOAD_BASE)
 
@@ -138,4 +138,6 @@ def home():
     github_url = "https://github.com/cooker/wxHm" # 替换为你的真实地址
     return render_template('home.html', github_url=github_url)
 
-if __name__ == '__main__': app.run(host='0.0.0.0', port=8092)
+if __name__ == '__main__':
+    port = int(os.getenv('PORT', '8092'))
+    app.run(host='0.0.0.0', port=port)

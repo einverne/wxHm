@@ -1,0 +1,62 @@
+# Git 相关
+.git
+.gitignore
+.gitattributes
+
+# Python 缓存
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv
+
+# IDE 配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 日志文件
+*.log
+logs/
+
+# 数据目录（这些应该通过 volumes 挂载）
+data/
+instance/
+uploads/
+
+# 环境变量文件
+.env
+.env.local
+
+# 文档
+docs/
+*.md
+!DOCKER.md
+
+# 临时文件
+*.tmp
+*.bak
+*.cache
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker 相关
+docker-compose.yml
+Dockerfile
+.dockerignore
+
+# 其他
+app.pid
+zsm.jpg
