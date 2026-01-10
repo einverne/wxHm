@@ -14,19 +14,21 @@
         .group-item { background: white; margin-top: 10px; padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 400px; font-size: 14px; }
         .btn-op { background: none; color: #1890ff; border: none; cursor: pointer; width: auto; padding: 0 5px; margin: 0; }
         .btn-del { color: #ff4d4f; }
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 400px; margin-bottom: 15px; }
+        .logout-btn { background: #ff4d4f; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; }
     </style>
 </head>
 <body>
-    <div style="text-align: right; margin-bottom: 15px;">
-    <a href="/admin/stats" style="color: #1890ff; font-size: 14px; text-decoration: none;">📈 查看数据趋势</a>
+    <div class="header">
+        <a href="/admin/stats" style="color: #1890ff; font-size: 14px; text-decoration: none;">📈 查看数据趋势</a>
+        <a href="/admin/logout" class="logout-btn">退出登录</a>
     </div>
     <div class="card">
         <h3 style="margin-top:0">管理中心</h3>
         {% with msgs = get_flashed_messages() %}
             {% if msgs %}<p class="msg">{{ msgs[0] }}</p>{% endif %}
         {% endwith %}
-        <form method="post" enctype="multipart/form-data" onsubmit="savePwd()">
-            <input type="password" id="mainPwd" name="password" placeholder="管理密码" required>
+        <form method="post" enctype="multipart/form-data">
             <input type="text" name="group_name" placeholder="群组名" required>
             <input type="file" name="file" accept="image/*" required>
             <button type="submit">上传并发布</button>
@@ -46,24 +48,15 @@
         {% endfor %}
     </div>
 
-    <form id="opForm" method="post" style="display:none"><input type="password" name="password" id="opPwd"><input type="hidden" name="old_name" id="oldName"><input type="hidden" name="new_name" id="newName"></form>
+    <form id="opForm" method="post" style="display:none">
+        <input type="hidden" name="old_name" id="oldName">
+        <input type="hidden" name="new_name" id="newName">
+    </form>
 
     <script>
-        const PWD_KEY = 'wxhm_pwd';
-        const EXPIRE_KEY = 'wxhm_expire';
-        window.onload = () => {
-            const pwd = localStorage.getItem(PWD_KEY);
-            const exp = localStorage.getItem(EXPIRE_KEY);
-            if (pwd && exp && new Date().getTime() < exp) document.getElementById('mainPwd').value = pwd;
-        };
-        function savePwd() {
-            localStorage.setItem(PWD_KEY, document.getElementById('mainPwd').value);
-            localStorage.setItem(EXPIRE_KEY, new Date().getTime() + 3*24*60*60*1000);
-        }
         function handleRename(name) {
             const n = prompt("新名字:");
             if(n) {
-                document.getElementById('opPwd').value = document.getElementById('mainPwd').value;
                 document.getElementById('oldName').value = name;
                 document.getElementById('newName').value = n;
                 document.getElementById('opForm').action = "/admin/rename";
@@ -71,8 +64,7 @@
             }
         }
         function handleDelete(name) {
-            if(confirm("确定删除吗？")) {
-                document.getElementById('opPwd').value = document.getElementById('mainPwd').value;
+            if(confirm("确定删除群组 '" + name + "' 吗？")) {
                 document.getElementById('opForm').action = "/admin/delete/" + name;
                 document.getElementById('opForm').submit();
             }

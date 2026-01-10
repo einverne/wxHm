@@ -11,10 +11,18 @@
         .trend-box { flex: 2; min-width: 300px; height: 350px; }
         .pie-box { flex: 1; min-width: 250px; height: 350px; }
         .header { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto 20px; }
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+        .logout-btn { background: #ff4d4f; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; }
     </style>
 </head>
 <body>
-    <div class="header"><h3>7日数据看板</h3><a href="/admin" style="color:#07c160; text-decoration:none;">返回后台</a></div>
+    <div class="header">
+        <h3>7日数据看板</h3>
+        <div class="nav-links">
+            <a href="/admin" style="color:#07c160; text-decoration:none;">返回后台</a>
+            <a href="/admin/logout" class="logout-btn">退出登录</a>
+        </div>
+    </div>
     <div style="max-width:1000px; margin:0 auto;">
         {% for group, data in stats_data.items() %}
         <div class="card">
