@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wxhm",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-23",
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "routes": [{ "pattern": "join.einverne.info", "custom_domain": true }],
+  "workers_dev": false,
+  // 本地开发时不要套用上面的域名
+  "dev": { "host": "localhost" },
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wxhm",
+      // 部署到自己的账号时，换成 `wrangler d1 create wxhm` 输出的 ID
+      "database_id": "31c37b04-1eb7-4a3e-989c-5c10997d1713",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // 二维码图片（`wrangler r2 bucket create wxhm-qr`）
+  "r2_buckets": [{ "binding": "QR", "bucket_name": "wxhm-qr" }],
+  // 登录限速：同一 IP 每分钟 5 次
+  "ratelimits": [{ "name": "LOGIN_LIMITER", "namespace_id": "8092", "simple": { "limit": 5, "period": 60 } }],
+  // 每天清理过期的二维码和统计（UTC）
+  "triggers": { "crons": ["17 18 * * *"] },
+  "vars": {
+    // 二维码有效天数，微信群二维码是 7 天
+    "EXPIRE_DAYS": "7",
+    // 统计按这个时区划分日期
+    "TIMEZONE": "Asia/Tokyo"
+  },
+  // 用 `wrangler secret put` 设置，不要写进仓库；本地开发放在 .dev.vars
+  "secrets": { "required": ["ADMIN_PASSWORD", "SESSION_SECRET"] }
+}

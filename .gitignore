@@ -47,3 +47,7 @@ Thumbs.db
 # --- 运行时文件 ---
 app.pid
 *.log
+node_modules/
+.wrangler/
+.dev.vars*
+!.dev.vars.example

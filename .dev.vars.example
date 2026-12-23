@@ -1,0 +1,3 @@
+# 复制为 .dev.vars 后修改，仅用于本地开发
+ADMIN_PASSWORD=change-me
+SESSION_SECRET=change-me-to-a-long-random-string

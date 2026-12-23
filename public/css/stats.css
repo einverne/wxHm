@@ -1,0 +1,12 @@
+body { font-family: sans-serif; background: linear-gradient(135deg, #e3f7ec 0%, #b5e3ca 100%) fixed; margin: 0; padding: 20px; }
+.card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+.chart-row { display: flex; flex-wrap: wrap; gap: 20px; }
+.trend-box { flex: 2; min-width: 300px; height: 350px; }
+.pie-box { flex: 1; min-width: 250px; height: 350px; }
+.header { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto 20px; }
+.nav-links { display: flex; gap: 15px; align-items: center; }
+.logout-btn { background: #ff4d4f; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; }
+.header form { margin: 0; }
+.header .logout-btn { border: none; cursor: pointer; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+.card h4 { margin-top: 0; border-left: 4px solid #07c160; padding-left: 10px; }
